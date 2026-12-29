@@ -35,6 +35,8 @@ iPhone 收到短信
 ### 2. 配置
 
 ```bash
+git clone https://github.com/tt619252615/otp-relay.git
+cd otp-relay
 cp .env.example .env
 python3 scripts/generate_tokens.py
 ```
