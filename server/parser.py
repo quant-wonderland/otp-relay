@@ -17,9 +17,12 @@ CODE = (
 )
 OPENING = r"\[【(（<《「\"'“”‘’"
 CLOSING = r"\]】)）>》」\"'“”‘’"
+FILLER = rf"[\s:：=\-{OPENING}]|\bis\b|为|是|如下"
 CLAUSE_END = r"(?=[\s,，.。;；!！]|$)"
+# After a label that follows its code. "验证码接收手机" is a different noun.
+LABEL_END = r"(?=\W|\d|请|切|勿|有效|$)"
 # Free text inside one phrase. Spaces are allowed only next to Latin words.
-PHRASE = r"(?:[^\s\d,，.。;；:：!！?？()（）【】\[\]]|(?<=[a-z])[ ]|[ ](?=[a-z]))"
+PHRASE = r"(?:[^\s\d,，.。;；:：!！?？()（）【】\[\]勿]|(?<=[a-z])[ ]|[ ](?=[a-z]))"
 # Words that may qualify a bracketed label, as in "123456（VPN登录验证码）".
 # A closed list, because "95588（请勿泄露验证码）" has the same shape.
 QUALIFIER = (
@@ -29,23 +32,35 @@ QUALIFIER = (
 # A remark such as "(5分钟内有效)". It must not swallow a code in brackets.
 REMARK = r"(?:[(（](?:(?!\d{4})[^()（）\n]){1,20}[)）])?"
 
-# "123456 是您的登录验证码", "123456 is your login code", "123456（登录验证码）"
-# The label must not introduce the next number: "10086 is your ID, code is 123456".
-CODE_THEN_LABEL = re.compile(
-    rf"{CODE}[\s{CLOSING}]{{0,4}}"
-    rf"(?:(?:是|为)\s*{KEYWORD}"
-    rf"|(?:是\s*(?:您|你|本次|此次)|为\s*(?:您的|你的|您?本次|您?此次)){PHRASE}{{0,16}}?{KEYWORD}"
-    rf"|(?:is|as)\s+(?:your|the)\s{PHRASE}{{0,30}}?{KEYWORD}"
-    rf"|[(（]{QUALIFIER}{{0,5}}{KEYWORD}\s*[)）,，])"
-    rf"(?!\s*(?:is\b|是|为|[:：])\s*\d)",
+# "请勿泄露您的验证码 95588" ends with a hotline. Such text is dropped first.
+WARNING_WITH_HOTLINE = re.compile(
+    rf"(?:勿|不要|保管)[^\d,，.。;；:：!！\n]{{0,20}}{KEYWORD}\s+"
+    r"(?:95\d{3}|1[0-2]\d{3}|[48]00\d{7})(?!\d)",
     re.IGNORECASE,
 )
-# "验证码: 123456", "验证码(5分钟内有效)为“123456”"
-# "请勿泄露验证码 95588" is a warning followed by a hotline, not a code.
-LABEL_THEN_CODE = re.compile(
-    rf"(?<!泄露)(?<!透露)(?<!告知){KEYWORD}{REMARK}"
-    rf"(?:[\s:：=\-{OPENING}]|\bis\b|为|是|如下){{0,24}}{CODE}",
+# "验证码: 123456", "验证码(5分钟内有效)为“123456”", "code is 123456"
+LABEL_IS_CODE = re.compile(
+    rf"{KEYWORD}{REMARK}[\s{CLOSING}]{{0,3}}(?:[:：=为是]|\bis\b|如下)"
+    rf"(?:{FILLER}){{0,24}}{CODE}",
     re.IGNORECASE,
+)
+# "123456 是您的登录验证码", "123456 is your login code"
+# A label right before another number belongs to that number instead.
+CODE_IS_LABEL = re.compile(
+    rf"{CODE}[\s{CLOSING}]{{0,4}}"
+    rf"(?:(?:是|为|\bis\b)\s*"
+    rf"|(?:是\s*(?:您|你|本次|此次)|为\s*(?:您的|你的|您?本次|您?此次)){PHRASE}{{0,16}}?\s*"
+    rf"|\b(?:is|as)\s+(?:your|the)\s{PHRASE}{{0,30}}?)"
+    rf"{KEYWORD}{LABEL_END}(?!\s*(?:is\b|[是为:：\-])?\s*{CODE})",
+    re.IGNORECASE,
+)
+# "验证码 123456", "验证码“123456”"
+LABEL_THEN_CODE = re.compile(
+    rf"{KEYWORD}{REMARK}(?:{FILLER}){{0,24}}{CODE}", re.IGNORECASE
+)
+# "123456（登录验证码）"
+CODE_WITH_REMARK = re.compile(
+    rf"{CODE}\s*[(（]{QUALIFIER}{{0,5}}{KEYWORD}\s*[)）,，]", re.IGNORECASE
 )
 # "【登录验证码】123456"
 HEADING_THEN_CODE = re.compile(
@@ -54,13 +69,23 @@ HEADING_THEN_CODE = re.compile(
 )
 # "123456 验证码", "123456: your code"
 CODE_NEXT_TO_LABEL = re.compile(
-    rf"{CODE}[\s:：\-{CLOSING}]{{0,24}}(?:(?:您|你)的\s*|your\s+)?{KEYWORD}{CLAUSE_END}",
+    rf"{CODE}[\s:：\-{CLOSING}]{{0,24}}(?:(?:您|你)的\s*|your\s+)?"
+    rf"{KEYWORD}(?=\W|$)",
     re.IGNORECASE,
 )
-PATTERNS = (CODE_THEN_LABEL, LABEL_THEN_CODE, HEADING_THEN_CODE, CODE_NEXT_TO_LABEL)
+# The clearest wording comes first. Later patterns only fill in when it is absent.
+PATTERNS = (
+    LABEL_IS_CODE,
+    CODE_IS_LABEL,
+    LABEL_THEN_CODE,
+    CODE_WITH_REMARK,
+    HEADING_THEN_CODE,
+    CODE_NEXT_TO_LABEL,
+)
 
 
 def extract_code(message: str) -> str | None:
+    message = WARNING_WITH_HOTLINE.sub(" ", message)
     for pattern in PATTERNS:
         match = pattern.search(message)
         if match:
