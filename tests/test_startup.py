@@ -39,6 +39,7 @@ class StartupTests(unittest.TestCase):
                     process.kill()
                     process.wait()
                 self.assertEqual(process.returncode, 0, output)
+                self.assertIn("INFO listening on http://127.0.0.1", output)
                 self.assertNotIn("synthetic-", output)
 
     def wait_for_health(self, port):

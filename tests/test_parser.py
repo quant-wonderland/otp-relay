@@ -57,6 +57,10 @@ class ExtractCodeTests(unittest.TestCase):
             "短信密码 123456",
             "您本次登录的认证码是123456",
             "123456 is your login verification code",
+            "654 123456 验证码",
+            "123456为您本次登录的短信验证码",
+            "123456 是您的 SSL VPN 验证码",
+            "123456（VPN登录验证码）",
             "Your one-time password is 123456",
         ):
             with self.subTest(message=message):
@@ -70,6 +74,15 @@ class ExtractCodeTests(unittest.TestCase):
             "验证码(654321) 2026",
             "订单 123456 已发货, 验证码 654321",
             "Order 123456 is ready, use code 654321",
+            "Order 123456 (code 654321)",
+            "Account 10086 is your username and the code is 654321",
+            "Your code is 654321. Call 80012345 (never share code)",
+            "您的验证码为654321，如有疑问请致电95555（请勿泄露验证码）",
+            "您尾号1234（验证码654321）的手机正在登录",
+            "10086为您服务 验证码654321",
+            "请勿将验证码654321告知他人",
+            "验证码654321/5分钟内有效",
+            "验证码654321.5分钟内有效",
         ):
             with self.subTest(message=message):
                 self.assertEqual(extract_code(message), "654321")
@@ -80,6 +93,17 @@ class ExtractCodeTests(unittest.TestCase):
             "验证码 2026-12-30 前有效",
             "您的密码已修改，如有疑问请致电 95555",
             "取件码 123456",
+            "验证码已发送至尾号1234（验证码5分钟内有效）",
+            "95588为您提供动态密码服务",
+            "【登录验证码】95588提醒您谨防诈骗",
+            "请勿泄露动态密码 95588",
+            "客服热线95555 验证码请勿泄露",
+            "验证码2026年12月30日前有效",
+            "30-12-2026 验证码 请勿泄露",
+            "验证码 2026.12.30 前有效",
+            "验证码 1234-5678",
+            "Your code is 1234AB",
+            "Your zip code 94105 was updated",
         ):
             with self.subTest(message=message):
                 self.assertIsNone(extract_code(message))

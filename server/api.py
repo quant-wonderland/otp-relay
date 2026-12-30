@@ -4,6 +4,7 @@ import hmac
 import json
 import logging
 import re
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from server.parser import extract_code
@@ -154,6 +155,12 @@ class OtpServer(ThreadingHTTPServer):
         self.read_token = read_token
         self.store = CodeStore() if store is None else store
         super().__init__(address, OtpRequestHandler)
+
+    def handle_error(self, request: object, client_address: object) -> None:
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            LOG.warning("client disconnected before the request finished")
+        else:
+            super().handle_error(request, client_address)
 
     def server_close(self) -> None:
         self.store.close()

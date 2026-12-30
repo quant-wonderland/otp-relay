@@ -30,7 +30,7 @@ curl -fsS https://otp.example.com/health
 
 只转发需要自动读取的发码号码. 服务只保留最新一条, 其他平台的验证码会覆盖它.
 
-收不到验证码时查看 `docker compose logs relay`. 日志记录每条短信的处理结果, 不含短信正文、验证码和凭据. 没有记录说明手机的请求没有到达, `no code was recognized` 说明短信格式未识别.
+收不到验证码时查看 `docker compose logs relay`. 日志记录每条短信的处理结果, 不含短信正文、验证码和凭据. `no code was recognized` 说明短信格式未识别. 完全没有短信记录时, 请求多半没有到达接口, 先检查域名和手机上的自动化. 访问未知路径不会记录.
 
 ## API
 
@@ -42,7 +42,7 @@ curl -fsS https://otp.example.com/health
 
 请求头用 `Authorization: Bearer <token>`. POST 使用 JSON, 请求体上限 4 KiB. 无有效验证码时返回 `{"code":"","receivedAt":0,"expiresAt":0}`.
 
-每次成功写入覆盖旧值, 读取不消费记录. 自动登录时, 先读一次当前记录, 再触发短信, 然后等到记录变化. 这样不会误用旧验证码, 也不受两台机器时钟偏差影响.
+每次成功写入覆盖旧值, 读取不消费记录. 自动登录时, 先读一次当前记录, 再触发短信, 然后等到记录变化. 这样不会误用登录前已有的验证码, 也不受两台机器时钟偏差影响. 上一次触发的短信如果延迟到达, 仍会被当成新的, 所以失败后等几分钟再重试.
 
 单实例运行, 重启清空内存. Python 轮询示例见 [poll_latest.py](examples/poll_latest.py), 通过 `OTP_BASE_URL` 和 `OTP_READ_TOKEN` 配置.
 

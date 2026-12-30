@@ -1,8 +1,12 @@
 import http.client
+import io
 import json
 import socket
+import struct
 import threading
+import time
 import unittest
+from contextlib import redirect_stderr
 from unittest.mock import patch
 
 from server.api import LOG, OtpRequestHandler, OtpServer
@@ -172,6 +176,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 404)
 
     def test_stalled_upload_is_dropped(self):
+        self.assertEqual(OtpRequestHandler.timeout, 10)
         head = (
             "POST /v1/code HTTP/1.1\r\n"
             f"Authorization: Bearer {WRITE_TOKEN}\r\n"
@@ -186,6 +191,31 @@ class ApiTests(unittest.TestCase):
             reply = b"".join(iter(lambda: client.recv(4096), b""))
         self.assertIn(b" 408 ", reply.split(b"\r\n")[0])
         self.assertIn(b"request_timeout", reply)
+
+    def test_disconnect_during_upload_is_logged_without_a_traceback(self):
+        head = (
+            "POST /v1/code HTTP/1.1\r\n"
+            f"Authorization: Bearer {WRITE_TOKEN}\r\n"
+            "Content-Length: 100\r\n\r\n{"
+        )
+        stderr = io.StringIO()
+        with self.assertLogs(LOG, "WARNING") as logs, redirect_stderr(stderr):
+            client = socket.create_connection(("127.0.0.1", self.port), timeout=3)
+            client.sendall(head.encode("ascii"))
+            time.sleep(0.1)
+            # A zero linger time makes close() send a reset, like a lost connection.
+            client.setsockopt(
+                socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)
+            )
+            client.close()
+            deadline = time.monotonic() + 3
+            while not logs.records and time.monotonic() < deadline:
+                time.sleep(0.02)
+        self.assertEqual(
+            [record.getMessage() for record in logs.records],
+            ["client disconnected before the request finished"],
+        )
+        self.assertEqual(stderr.getvalue(), "")
 
     def test_logs_show_outcomes_without_message_code_or_token(self):
         with self.assertLogs(LOG, "INFO") as logs:
