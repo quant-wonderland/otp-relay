@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from server.parser import extract_code
@@ -94,7 +95,6 @@ class ExtractCodeTests(unittest.TestCase):
             "尾号3308为您的预留手机验证码654321",
             "尾号3308是您的短信验证码(接收手机)，验证码为654321",
             "Account 20190022 is your login ID and OTP 654321 is valid",
-            "Booking code 88230019. Your login code is 654321",
             "验证码654321/5分钟内有效",
             "验证码654321.5分钟内有效",
         ):
@@ -127,3 +127,19 @@ class ExtractCodeTests(unittest.TestCase):
         ):
             with self.subTest(message=message):
                 self.assertIsNone(extract_code(message))
+
+    def test_two_different_labelled_numbers_return_none(self):
+        for message in (
+            "交易验证码654321，页面校验码：4406",
+            "验证码654321，上一条验证码：110022已失效",
+            "Booking code 88230019. Your login code is 654321",
+        ):
+            with self.subTest(message=message):
+                self.assertIsNone(extract_code(message))
+        self.assertEqual(extract_code("验证码654321。验证码：654321"), "654321")
+
+    def test_long_padding_is_parsed_quickly(self):
+        started = time.perf_counter()
+        extract_code("1234是您的验证码" + " " * 20_000)
+        # Backtracking over the padding twice would take several seconds.
+        self.assertLess(time.perf_counter() - started, 1)

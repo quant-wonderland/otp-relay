@@ -51,7 +51,7 @@ CODE_IS_LABEL = re.compile(
     rf"(?:(?:是|为|\bis\b)\s*"
     rf"|(?:是\s*(?:您|你|本次|此次)|为\s*(?:您的|你的|您?本次|您?此次)){PHRASE}{{0,16}}?\s*"
     rf"|\b(?:is|as)\s+(?:your|the)\s{PHRASE}{{0,30}}?)"
-    rf"{KEYWORD}{LABEL_END}(?!\s*(?:is\b|[是为:：\-])?\s*{CODE})",
+    rf"{KEYWORD}{LABEL_END}(?!\s*(?:(?:is\b|[是为:：\-])\s*)?{CODE})",
     re.IGNORECASE,
 )
 # "验证码 123456", "验证码“123456”"
@@ -86,6 +86,14 @@ PATTERNS = (
 
 def extract_code(message: str) -> str | None:
     message = WARNING_WITH_HOTLINE.sub(" ", message)
+    labelled = {
+        match.group(1)
+        for pattern in (LABEL_IS_CODE, LABEL_THEN_CODE)
+        for match in pattern.finditer(message)
+    }
+    if len(labelled) > 1:
+        # Two labels name different numbers, so any choice would be a guess.
+        return None
     for pattern in PATTERNS:
         match = pattern.search(message)
         if match:
