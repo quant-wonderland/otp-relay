@@ -1,6 +1,6 @@
 import unittest
 
-from server.otp_relay import load_settings
+from server.settings import load_settings
 
 
 class SettingsTests(unittest.TestCase):
