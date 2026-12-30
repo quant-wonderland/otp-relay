@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" role="img" aria-label="短信验证码从 iPhone 经 otp-relay 到登录脚本" font-family="-apple-system, 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>短信验证码从 iPhone 经 otp-relay 到登录脚本</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6feb"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f4b"/></marker>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6773"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="288" rx="14" fill="#f6f8fa" stroke="#cfd6dd" stroke-width="1.5"/>
+<g transform="translate(0 -28)">
+<rect x="28" y="56" width="182" height="116" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="119" y="92" font-size="19" fill="#1f2933" text-anchor="middle" font-weight="600">iPhone</text>
+<text x="119" y="122" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">收到短信</text>
+<text x="119" y="146" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">快捷指令自动转发</text>
+<rect x="389" y="56" width="182" height="116" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="480.0" y="92" font-size="19" fill="#1f2933" text-anchor="middle" font-weight="600">otp-relay</text>
+<text x="480.0" y="122" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">只取出验证码</text>
+<text x="480.0" y="146" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">内存里留 5 分钟</text>
+<rect x="750" y="56" width="182" height="116" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="841" y="92" font-size="19" fill="#1f2933" text-anchor="middle" font-weight="600">登录脚本</text>
+<text x="841" y="122" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">读取验证码</text>
+<text x="841" y="146" font-size="15" fill="#5b6773" text-anchor="middle" font-weight="400">填进登录页</text>
+<path d="M210 114L385 114" stroke="#1f6feb" stroke-width="2.2" fill="none" marker-end="url(#b)"/>
+<text x="298" y="100" font-size="15" fill="#1f6feb" text-anchor="middle" font-weight="600">写入凭据</text>
+<text x="298" y="138" font-size="14" fill="#5b6773" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace">POST /v1/code</text>
+<path d="M750 114L575 114" stroke="#1a7f4b" stroke-width="2.2" fill="none" marker-end="url(#g)"/>
+<text x="662" y="100" font-size="15" fill="#1a7f4b" text-anchor="middle" font-weight="600">读取凭据</text>
+<text x="662" y="138" font-size="14" fill="#5b6773" text-anchor="middle" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace">GET /v1/latest-code</text>
+<text x="28" y="222" font-size="16" fill="#1f2933" text-anchor="start" font-weight="600">脚本这样读，不会拿到旧验证码</text>
+<rect x="28" y="240" width="284" height="52" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<circle cx="55" cy="266" r="13" fill="#1a7f4b"/>
+<text x="55" y="271.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<text x="78" y="272" font-size="16" fill="#1f2933" text-anchor="start" font-weight="400">先读一次，记下现在的记录</text>
+<path d="M317 266L344 266" stroke="#5b6773" stroke-width="2.2" fill="none" marker-end="url(#k)"/>
+<rect x="348" y="240" width="156" height="52" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<circle cx="375" cy="266" r="13" fill="#1a7f4b"/>
+<text x="375" y="271.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<text x="398" y="272" font-size="16" fill="#1f2933" text-anchor="start" font-weight="400">触发短信</text>
+<path d="M509 266L536 266" stroke="#5b6773" stroke-width="2.2" fill="none" marker-end="url(#k)"/>
+<rect x="540" y="240" width="392" height="52" rx="10" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<circle cx="567" cy="266" r="13" fill="#1a7f4b"/>
+<text x="567" y="271.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<text x="590" y="272" font-size="16" fill="#1f2933" text-anchor="start" font-weight="400">每隔几秒再读，记录变了就是新验证码</text>
+</g>
+</svg>

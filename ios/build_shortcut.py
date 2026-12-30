@@ -4,6 +4,7 @@
 The generated file has to be signed as an AEA1 shortcut before recent iOS versions
 will import it. The repository ships a ready-to-import signed ForwardOTP.shortcut.
 """
+
 import argparse
 import plistlib
 import uuid

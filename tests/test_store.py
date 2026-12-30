@@ -1,7 +1,7 @@
 import time
 import unittest
 
-from server.store import CodeStore
+from otp_relay.store import CodeStore
 
 
 class CodeStoreTests(unittest.TestCase):

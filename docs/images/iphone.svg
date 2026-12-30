@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 318" width="960" height="318" role="img" aria-label="iPhone 设置三步：导入快捷指令、新建信息自动化、添加运行快捷指令" font-family="-apple-system, 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+<title>iPhone 设置三步：导入快捷指令、新建信息自动化、添加运行快捷指令</title>
+<defs>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6feb"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1a7f4b"/></marker>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6773"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="316" rx="14" fill="#f6f8fa" stroke="#cfd6dd" stroke-width="1.5"/>
+<circle cx="43" cy="42" r="15" fill="#1f6feb"/>
+<text x="43" y="48" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">1</text>
+<text x="68" y="48" font-size="18" fill="#1f2933" text-anchor="start" font-weight="600">导入快捷指令</text>
+<rect x="28" y="70" width="284" height="224" rx="16" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="46" y="104" font-size="17" fill="#1f2933" text-anchor="start" font-weight="600">转发验证码</text>
+<text x="46" y="136" font-size="15" fill="#5b6773" text-anchor="start" font-weight="400">转发配置</text>
+<rect x="46" y="150" width="248" height="46" rx="8" fill="#eef4ff" stroke="#1f6feb" stroke-width="1.5"/>
+<text x="60" y="180" font-size="14.5" fill="#1f2933" text-anchor="start" font-weight="400" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Noto Sans Mono CJK SC', monospace">otp.example.com|forward-…</text>
+<text x="46" y="228" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">格式：域名|写入凭据</text>
+<text x="46" y="254" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">域名前面不加 https://</text>
+<text x="46" y="280" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">凭据用 forward- 开头的那个</text>
+<circle cx="353" cy="42" r="15" fill="#1f6feb"/>
+<text x="353" y="48" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">2</text>
+<text x="378" y="48" font-size="18" fill="#1f2933" text-anchor="start" font-weight="600">新建「信息」自动化</text>
+<rect x="338" y="70" width="284" height="224" rx="16" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="356" y="104" font-size="17" fill="#1f2933" text-anchor="start" font-weight="600">收到信息时</text>
+<text x="356" y="142" font-size="15" fill="#5b6773" text-anchor="start" font-weight="400">发件人</text>
+<text x="604" y="142" font-size="15" fill="#1f6feb" text-anchor="end" font-weight="600">发验证码的号码</text>
+<path d="M356 157H604" stroke="#e6eaee"/>
+<text x="356" y="184" font-size="15" fill="#5b6773" text-anchor="start" font-weight="400">运行方式</text>
+<text x="604" y="184" font-size="15" fill="#1f6feb" text-anchor="end" font-weight="600">立即运行</text>
+<path d="M356 199H604" stroke="#e6eaee"/>
+<text x="356" y="228" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">只选这一个号码，</text>
+<text x="356" y="254" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">别的验证码会把它覆盖掉</text>
+<circle cx="663" cy="42" r="15" fill="#1f6feb"/>
+<text x="663" y="48" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">3</text>
+<text x="688" y="48" font-size="18" fill="#1f2933" text-anchor="start" font-weight="600">添加「运行快捷指令」</text>
+<rect x="648" y="70" width="284" height="224" rx="16" fill="#ffffff" stroke="#cfd6dd" stroke-width="1.5"/>
+<text x="666" y="104" font-size="17" fill="#1f2933" text-anchor="start" font-weight="600">运行快捷指令</text>
+<text x="666" y="142" font-size="15" fill="#5b6773" text-anchor="start" font-weight="400">快捷指令</text>
+<text x="914" y="142" font-size="15" fill="#1f6feb" text-anchor="end" font-weight="600">转发验证码</text>
+<path d="M666 157H914" stroke="#e6eaee"/>
+<text x="666" y="184" font-size="15" fill="#5b6773" text-anchor="start" font-weight="400">输入</text>
+<text x="914" y="184" font-size="15" fill="#1f6feb" text-anchor="end" font-weight="600">短信正文</text>
+<path d="M666 199H914" stroke="#e6eaee"/>
+<text x="666" y="228" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">一定要把短信正文传进去，</text>
+<text x="666" y="254" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">留空就收不到验证码</text>
+<text x="666" y="280" font-size="15" fill="#1f2933" text-anchor="start" font-weight="400">锁屏状态下发一条试试</text>
+</svg>
