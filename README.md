@@ -45,7 +45,8 @@ curl -fsS https://otp.example.com/health
 服务端只依赖 Python 3.10+ 标准库. 给进程设置读写凭据后, 运行 `python3 -m server.otp_relay` 即可在 `127.0.0.1:8787` 启动. 也可以直接运行 `python3 server/otp_relay.py`.
 
 - [parser.py](server/parser.py) 提取验证码, [store.py](server/store.py) 管理内存状态和过期, [otp_relay.py](server/otp_relay.py) 处理 HTTP、配置和启动.
-- Python 函数和变量用 `snake_case`, 业务函数写清参数和返回类型. 时间变量带 `_ms` 或 `_seconds`, API 字段在 HTTP 层转换. 注释解释协议、并发和时钟约束.
+- Python 函数和变量用 `snake_case`, 业务函数写清参数和返回类型. 时间变量带 `_ms` 或 `_seconds`, API 字段在 HTTP 层转换.
+- 源码注释和文档字符串统一用英文, 用来解释协议、并发和时钟约束.
 
 在开发虚拟环境中安装格式工具, 提交前格式化并通过检查和测试.
 
