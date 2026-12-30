@@ -23,9 +23,32 @@ class ShortcutTests(unittest.TestCase):
         self.assertEqual(workflow["WFWorkflowName"], "转发验证码")
         actions = workflow["WFWorkflowActions"]
         self.assertEqual(len(actions), 5)
-        self.assertIn("/v1/code", actions[-1]["WFWorkflowActionParameters"]["WFURL"]["Value"]["string"])
         self.assertNotIn("WinToolbox", workflow["WFWorkflowImportQuestions"][0]["Text"])
-        params = actions[-1]["WFWorkflowActionParameters"]
+        config, split, host, token, params = [
+            action["WFWorkflowActionParameters"] for action in actions
+        ]
+        self.assertEqual(split["WFTextCustomSeparator"], "|")
+        self.assertEqual(
+            split["text"]["Value"]["attachmentsByRange"]["{0, 1}"]["OutputUUID"],
+            config["UUID"],
+        )
+        for item, position in ((host, "First Item"), (token, "Last Item")):
+            self.assertEqual(item["WFInput"]["Value"]["OutputUUID"], split["UUID"])
+            self.assertEqual(item["WFItemSpecifier"], position)
+        self.assertEqual(params["WFHTTPMethod"], "POST")
+        self.assertEqual(params["WFHTTPBodyType"], "JSON")
+        url = params["WFURL"]["Value"]
+        self.assertEqual(url["string"], "https://\ufffc/v1/code")
+        self.assertEqual(
+            url["attachmentsByRange"]["{8, 1}"]["OutputUUID"], host["UUID"]
+        )
+        header = params["WFHTTPHeaders"]["Value"]["WFDictionaryFieldValueItems"][0]
+        self.assertEqual(header["WFKey"]["Value"]["string"], "Authorization")
+        auth = header["WFValue"]["Value"]
+        self.assertEqual(auth["string"], "Bearer \ufffc")
+        self.assertEqual(
+            auth["attachmentsByRange"]["{7, 1}"]["OutputUUID"], token["UUID"]
+        )
         body = params["WFJSONValues"]["Value"]["WFDictionaryFieldValueItems"]
         self.assertEqual(body[0]["WFKey"]["Value"]["string"], "message")
         self.assertEqual(
