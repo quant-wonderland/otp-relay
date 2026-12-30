@@ -9,4 +9,6 @@ COPY server/ /app/server/
 RUN useradd --system --create-home --uid 10001 appuser
 USER appuser
 EXPOSE 8787
+# Python ignores SIGTERM as PID 1. SIGINT raises KeyboardInterrupt and exits cleanly.
+STOPSIGNAL SIGINT
 CMD ["python", "-m", "server.otp_relay"]
