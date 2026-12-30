@@ -3,52 +3,21 @@ import json
 import threading
 import unittest
 
-from server.otp_relay import CodeStore, OtpServer, extract_code
+from server.otp_relay import OtpServer
+from server.store import CodeStore
 
 WRITE_TOKEN = "forward-" + "w" * 32
 READ_TOKEN = "view-" + "r" * 32
 
 
-class ExtractCodeTests(unittest.TestCase):
-    def test_common_keyword_before_code(self):
-        self.assertEqual(extract_code("【某银行】验证码 123456，5分钟内有效"), "123456")
-
-    def test_cjk_dynamic_code(self):
-        self.assertEqual(extract_code("您的动态码为：987654。"), "987654")
-
-    def test_code_before_keyword(self):
-        self.assertEqual(extract_code("654321 是您的动态码"), "654321")
-
-    def test_english_code(self):
-        self.assertEqual(extract_code("Your code is 1234"), "1234")
-
-    def test_no_keyword_returns_none(self):
-        self.assertIsNone(extract_code("订单 123456 已发货"))
-
-    def test_empty_text(self):
-        self.assertIsNone(extract_code(""))
-
-
-class CodeStoreTests(unittest.TestCase):
-    def test_ttl_and_newest_code(self):
-        now = [1_000_000]
-        store = CodeStore(ttl_seconds=300, clock_ms=lambda: now[0])
-        store.put("111111")
-        self.assertEqual(store.get()["code"], "111111")
-        store.put("222222")
-        self.assertEqual(store.get()["code"], "222222")
-
-        now[0] += 299_999
-        self.assertEqual(store.get()["code"], "222222")
-        now[0] += 1
-        self.assertEqual(store.get()["code"], "")
-        self.assertEqual(store.get()["expiresAt"], 0)
-
-
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self.now = [1_000_000]
-        self.store = CodeStore(ttl_seconds=300, clock_ms=lambda: self.now[0])
+        self.store = CodeStore(
+            ttl_seconds=300,
+            clock_ms=lambda: self.now[0],
+            monotonic_ms=lambda: self.now[0],
+        )
         self.server = OtpServer(
             ("127.0.0.1", 0),
             WRITE_TOKEN,
@@ -70,11 +39,13 @@ class ApiTests(unittest.TestCase):
             headers["Authorization"] = "Bearer " + token
         if body is not None:
             headers["Content-Type"] = "application/json"
-            body = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            if not isinstance(body, bytes):
+                body = json.dumps(body, ensure_ascii=False).encode("utf-8")
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
         try:
             conn.request(method, path, body=body, headers=headers)
             response = conn.getresponse()
+            self.assertEqual(response.getheader("Cache-Control"), "no-store")
             data = response.read()
             return response.status, json.loads(data.decode("utf-8"))
         finally:
@@ -86,8 +57,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(payload, {"ok": True})
 
     def test_auth_required(self):
-        status, _ = self.request("GET", "/v1/latest-code")
-        self.assertEqual(status, 403)
+        for token in (None, WRITE_TOKEN):
+            with self.subTest(has_token=token is not None):
+                status, _ = self.request("GET", "/v1/latest-code", token=token)
+                self.assertEqual(status, 403)
         status, _ = self.request("POST", "/v1/code", body={"message": "验证码 123456"})
         self.assertEqual(status, 403)
         status, _ = self.request(
@@ -121,6 +94,7 @@ class ApiTests(unittest.TestCase):
             token=WRITE_TOKEN,
             body={"message": "验证码 123456"},
         )
+        self.now[0] += 1000
         status, payload = self.request(
             "POST",
             "/v1/code",
@@ -130,7 +104,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(payload, {"ok": False})
         _, latest = self.request("GET", "/v1/latest-code", token=READ_TOKEN)
-        self.assertEqual(latest["code"], "123456")
+        self.assertEqual(
+            latest, {"code": "123456", "receivedAt": 1_000_000, "expiresAt": 1_300_000}
+        )
 
     def test_expiry_returns_empty(self):
         self.request(
@@ -160,6 +136,34 @@ class ApiTests(unittest.TestCase):
             body={"message": 123456},
         )
         self.assertEqual(status, 400)
+
+    def test_body_size_limit_is_in_bytes(self):
+        base = '{"message":"验证码: 012345 '
+        padding = "x" * (4096 - len((base + '"}').encode("utf-8")))
+        body = (base + padding + '"}').encode("utf-8")
+        status, payload = self.request("POST", "/v1/code", token=WRITE_TOKEN, body=body)
+        self.assertEqual((status, payload), (200, {"ok": True}))
+
+        status, payload = self.request(
+            "POST", "/v1/code", token=WRITE_TOKEN, body=body + b" "
+        )
+        self.assertEqual(
+            (status, payload), (413, {"ok": False, "error": "body_too_large"})
+        )
+
+    def test_rejected_message_keeps_previous_code(self):
+        self.request(
+            "POST", "/v1/code", token=WRITE_TOKEN, body={"message": "OTP: 012345"}
+        )
+        status, payload = self.request(
+            "POST",
+            "/v1/code",
+            token=WRITE_TOKEN,
+            body={"message": "Delivery postcode 12345"},
+        )
+        self.assertEqual((status, payload), (200, {"ok": False}))
+        _, latest = self.request("GET", "/v1/latest-code", token=READ_TOKEN)
+        self.assertEqual(latest["code"], "012345")
 
     def test_unknown_route(self):
         status, _ = self.request("GET", "/v1/unknown")
