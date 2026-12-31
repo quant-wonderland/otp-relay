@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILDER = ROOT / "ios" / "build_shortcut.py"
-SIGNED = ROOT / "ios" / "ForwardOTP.shortcut"
+SIGNED = ROOT / "otp_relay" / "ForwardOTP.shortcut"
 
 
 class ShortcutTests(unittest.TestCase):

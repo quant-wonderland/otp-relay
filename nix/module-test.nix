@@ -32,6 +32,10 @@
         assert curl("OTP_READ_TOKEN", f"code {message}").endswith("403")
         assert curl("OTP_WRITE_TOKEN", "latest-code").endswith("403")
 
+    with subtest("the installed package serves the shortcut"):
+        machine.succeed("curl -sSf -o /tmp/shortcut http://127.0.0.1:8787/shortcut")
+        machine.succeed("cmp /tmp/shortcut ${../otp_relay/ForwardOTP.shortcut}")
+
     with subtest("the journal has neither codes nor tokens"):
         journal = machine.succeed("journalctl -u otp-relay --no-pager")
         assert "code stored" in journal

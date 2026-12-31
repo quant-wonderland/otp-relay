@@ -10,8 +10,9 @@ Relays the latest SMS verification code from an iPhone to a login script over HT
   - `parser.py` — finds the code in an SMS
   - `store.py` — keeps the latest code in memory until it expires
   - `server.py` — HTTP API
+  - `ForwardOTP.shortcut` — signed shortcut, served at `/shortcut`
 - `nix/` — `package.nix`, `nixos-module.nix` (`wonder.otpRelay`), `module-test.nix`
-- `ios/` — signed shortcut to import, and the script that builds its unsigned form
+- `ios/build_shortcut.py` — builds the unsigned shortcut. Signing it needs a Mac
 - `examples/poll_latest.py` — reads the API from Python
 - `docs/images/` — README images
 

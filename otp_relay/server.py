@@ -6,6 +6,7 @@ import logging
 import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from otp_relay.parser import extract_code
 from otp_relay.store import CodeStore
@@ -13,6 +14,7 @@ from otp_relay.store import CodeStore
 MAX_BODY_BYTES = 4096
 REQUEST_TIMEOUT_SECONDS = 10
 LOG = logging.getLogger("otp-relay")
+SHORTCUT = Path(__file__).with_name("ForwardOTP.shortcut").read_bytes()
 
 
 class OtpRequestHandler(BaseHTTPRequestHandler):
@@ -53,6 +55,9 @@ class OtpRequestHandler(BaseHTTPRequestHandler):
         if self.path == "/health":
             self._send_json(200, {"ok": True})
             return
+        if self.path == "/shortcut":
+            self._send_shortcut()
+            return
         if self.path != "/v1/latest-code":
             self._send_api_error(404, "not_found")
             return
@@ -77,6 +82,17 @@ class OtpRequestHandler(BaseHTTPRequestHandler):
                 "expiresAt": record.expires_at_ms,
             },
         )
+
+    def _send_shortcut(self) -> None:
+        # Public: the file has no token. The phone asks for it when importing.
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(SHORTCUT)))
+        self.send_header(
+            "Content-Disposition", 'attachment; filename="ForwardOTP.shortcut"'
+        )
+        self.end_headers()
+        self.wfile.write(SHORTCUT)
 
     def do_POST(self) -> None:
         if self.path != "/v1/code":
