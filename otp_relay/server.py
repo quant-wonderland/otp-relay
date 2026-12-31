@@ -7,8 +7,8 @@ import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from server.parser import extract_code
-from server.store import CodeStore
+from otp_relay.parser import extract_code
+from otp_relay.store import CodeStore
 
 MAX_BODY_BYTES = 4096
 REQUEST_TIMEOUT_SECONDS = 10

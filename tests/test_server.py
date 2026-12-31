@@ -9,8 +9,8 @@ import unittest
 from contextlib import redirect_stderr
 from unittest.mock import patch
 
-from server.api import LOG, OtpRequestHandler, OtpServer
-from server.store import CodeStore
+from otp_relay.server import LOG, OtpRequestHandler, OtpServer
+from otp_relay.store import CodeStore
 
 WRITE_TOKEN = "forward-" + "w" * 32
 READ_TOKEN = "view-" + "r" * 32

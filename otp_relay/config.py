@@ -4,11 +4,11 @@ import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from server.store import DEFAULT_TTL_SECONDS
+from otp_relay.store import DEFAULT_TTL_SECONDS
 
 
 @dataclass(frozen=True)
-class Settings:
+class Config:
     write_token: str = field(repr=False)
     read_token: str = field(repr=False)
     ttl_seconds: int
@@ -29,7 +29,7 @@ def _validate_token(name: str, value: str) -> str:
     return value
 
 
-def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
+def load_config(environ: Mapping[str, str] | None = None) -> Config:
     env = os.environ if environ is None else environ
     write_token = _validate_token("OTP_WRITE_TOKEN", env.get("OTP_WRITE_TOKEN", ""))
     read_token = _validate_token("OTP_READ_TOKEN", env.get("OTP_READ_TOKEN", ""))
@@ -44,7 +44,7 @@ def load_settings(environ: Mapping[str, str] | None = None) -> Settings:
         raise SystemExit("OTP_TTL_SECONDS must be positive")
     if not 1 <= port <= 65535:
         raise SystemExit("OTP_PORT is out of range")
-    return Settings(
+    return Config(
         write_token=write_token,
         read_token=read_token,
         ttl_seconds=ttl_seconds,

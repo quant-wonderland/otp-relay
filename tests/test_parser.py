@@ -1,7 +1,7 @@
 import time
 import unittest
 
-from server.parser import extract_code
+from otp_relay.parser import extract_code
 
 
 class ExtractCodeTests(unittest.TestCase):

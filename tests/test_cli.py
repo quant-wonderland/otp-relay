@@ -6,20 +6,34 @@ import subprocess
 import sys
 import time
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+
+from otp_relay.cli import main
+from otp_relay.config import load_config
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-class StartupTests(unittest.TestCase):
-    def test_both_entry_points_serve_and_stop_on_sigint(self):
-        for command in (["-m", "server.otp_relay"], ["server/otp_relay.py"]):
+class CliTests(unittest.TestCase):
+    def test_tokens_prints_a_usable_environment_file(self):
+        stdout = StringIO()
+        with redirect_stdout(stdout):
+            self.assertEqual(main(["tokens"]), 0)
+        env = dict(line.split("=", 1) for line in stdout.getvalue().splitlines())
+        config = load_config(env)
+        self.assertTrue(config.write_token.startswith("forward-"))
+        self.assertTrue(config.read_token.startswith("view-"))
+
+    def test_serves_and_stops_on_sigint(self):
+        for command in ([], ["serve"]):
             with self.subTest(command=command):
                 with socket.socket() as probe:
                     probe.bind(("127.0.0.1", 0))
                     port = probe.getsockname()[1]
                 process = subprocess.Popen(
-                    [sys.executable, *command],
+                    [sys.executable, "-m", "otp_relay", *command],
                     cwd=ROOT,
                     env={
                         **os.environ,
