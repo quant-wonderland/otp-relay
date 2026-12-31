@@ -42,6 +42,9 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    # For `otp-relay tokens` on the host.
+    environment.systemPackages = [ cfg.package ];
+
     systemd.services.otp-relay = {
       description = "SMS verification code relay";
       wantedBy = [ "multi-user.target" ];

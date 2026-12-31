@@ -9,18 +9,19 @@
 在 NixOS 主机的 flake 里引入，前面用 nginx 提供 HTTPS：
 
 ```nix
-inputs.otp-relay.url = "github:quant-wonderland/otp-relay";
+inputs.otp-relay.url = "git+ssh://git@github.com/quant-wonderland/otp-relay?ref=main";
 
 # 主机配置
 imports = [ inputs.otp-relay.nixosModules.default ];
 wonder.otpRelay.enable = true; # 监听 127.0.0.1:8787
 ```
 
-在主机上生成两个凭据，放好后启动：
+部署后在主机上生成两个凭据，再启动：写入凭据给手机，读取凭据给脚本。
 
 ```bash
-nix run github:quant-wonderland/otp-relay -- tokens | sudo install -D -m 0600 /dev/stdin /etc/otp-relay/tokens.env
+otp-relay tokens | sudo install -D -m 0600 /dev/stdin /etc/otp-relay/tokens.env
 sudo systemctl start otp-relay
+sudo cat /etc/otp-relay/tokens.env
 ```
 
 ## 配置 iPhone
