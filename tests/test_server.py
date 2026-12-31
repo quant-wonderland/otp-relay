@@ -57,6 +57,18 @@ class ApiTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_shortcut_downloads_without_auth(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=3)
+        try:
+            conn.request("GET", "/shortcut")
+            response = conn.getresponse()
+            body = response.read()
+        finally:
+            conn.close()
+        self.assertEqual(response.status, 200)
+        self.assertIn("ForwardOTP.shortcut", response.getheader("Content-Disposition"))
+        self.assertEqual(body[:4], b"AEA1")
+
     def test_health_requires_no_auth(self):
         status, payload = self.request("GET", "/health")
         self.assertEqual(status, 200)

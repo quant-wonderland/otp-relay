@@ -26,7 +26,7 @@ sudo cat /etc/otp-relay/tokens.env
 
 ## 配置 iPhone
 
-在手机上打开 [ForwardOTP.shortcut](ios/ForwardOTP.shortcut)，按图设置（示意图，以手机界面为准）：
+用 iPhone 的 Safari 打开 `https://域名/shortcut`，直接下载快捷指令，再按图设置（示意图，以手机界面为准）：
 
 ![iPhone 设置三步](docs/images/iphone.svg)
 
@@ -38,6 +38,7 @@ sudo cat /etc/otp-relay/tokens.env
 |---|---|---|
 | `POST /v1/code`，正文 `{"message":"短信正文"}` | 写入 | `{"ok":true}`，没认出验证码时 `{"ok":false}` |
 | `GET /v1/latest-code` | 读取 | `{"code":"012345","receivedAt":…,"expiresAt":…}`，时间是毫秒，没有验证码时 `code` 为空 |
+| `GET /shortcut` | 不需要 | 下载快捷指令，文件里没有凭据 |
 | `GET /health` | 不需要 | `{"ok":true}` |
 
 凭据放在请求头 `Authorization: Bearer <凭据>`。Python 示例见 [poll_latest.py](examples/poll_latest.py)。
