@@ -3,10 +3,9 @@
 {
   name = "otp-relay";
 
-  nodes.machine = { config, ... }: {
+  nodes.machine = {
     imports = [ self.nixosModules.default ];
     wonder.otpRelay.enable = true;
-    environment.systemPackages = [ config.wonder.otpRelay.package ];
   };
 
   testScript = ''
