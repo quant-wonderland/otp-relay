@@ -26,7 +26,7 @@ sudo cat /etc/otp-relay/tokens.env
 
 ## 配置 iPhone
 
-用 iPhone 的 Safari 打开 `https://域名/shortcut`，直接下载快捷指令，再按图设置（示意图，以手机界面为准）：
+用 iPhone 的 Safari 打开 `https://域名/shortcut`，直接下载快捷指令，点开下载的文件添加，再按图设置（示意图，以手机界面为准）：
 
 ![iPhone 设置三步](docs/images/iphone.svg)
 

@@ -9,7 +9,7 @@ import unittest
 from contextlib import redirect_stderr
 from unittest.mock import patch
 
-from otp_relay.server import LOG, OtpRequestHandler, OtpServer
+from otp_relay.server import LOG, SHORTCUT, OtpRequestHandler, OtpServer
 from otp_relay.store import CodeStore
 
 WRITE_TOKEN = "forward-" + "w" * 32
@@ -67,6 +67,8 @@ class ApiTests(unittest.TestCase):
             conn.close()
         self.assertEqual(response.status, 200)
         self.assertIn("ForwardOTP.shortcut", response.getheader("Content-Disposition"))
+        self.assertEqual(response.getheader("Content-Type"), "application/octet-stream")
+        self.assertEqual(body, SHORTCUT)
         self.assertEqual(body[:4], b"AEA1")
 
     def test_health_requires_no_auth(self):
